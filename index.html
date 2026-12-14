@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pembaca Rontgen Tulang: Normal, Tumor Jinak, atau Tumor Ganas</title>
+  <meta name="description" content="Prototipe deep learning yang membaca rontgen tulang: menebak normal, tumor jinak, atau tumor ganas, menebak lokasi tulang, dan menunjukkan area yang jadi dasar keputusan. Berjalan di browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cg transform=%27rotate(-35 32 32)%27 fill=%27%23fbf7e8%27 stroke=%27%23241f18%27 stroke-width=%274%27%3E%3Cpath d=%27M14 22a8 8 0 1 1 8-9h20a8 8 0 1 1 8 9 8 8 0 1 1-8 9H22a8 8 0 1 1-8-9z%27/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="hero-band">
+    <header class="top">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)" fill="#fbf7e8" stroke="#241f18" stroke-width="4"><path d="M14 22a8 8 0 1 1 8-9h20a8 8 0 1 1 8 9 8 8 0 1 1-8 9H22a8 8 0 1 1-8-9z"/></g></svg>
+        <span>Pembaca Rontgen Tulang</span>
+      </a>
+      <nav aria-label="Navigasi"><a href="#alat">Coba</a><a href="#cara-kerja">Cara kerja</a><a href="#cara-pakai">Cara pakai</a></nav>
+    </header>
+
+    <section class="intro">
+      <div class="intro-card panel">
+        <h1>Rontgen tulang ini normal, tumor jinak, atau tumor ganas?</h1>
+        <p class="lead">Model CNN dilatih dari <span id="lead-n">3.746</span> citra rontgen yang sudah didiagnosis dokter. Model menebak diagnosis, menebak lokasi tulang, dan menandai bagian rontgen yang paling memengaruhi tebakannya.</p>
+        <p class="warn"><b>Prototipe tugas kuliah, bukan alat diagnosis.</b> Hasilnya tidak menggantikan pemeriksaan dokter atau radiolog.</p>
+        <a class="cta" href="#alat">Coba sekarang</a>
+      </div>
+      <figure class="film-art" aria-hidden="true">
+        <svg viewBox="0 0 360 420">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ff6a2b" stop-opacity="0.95"/><stop offset="0.45" stop-color="#ffb02e" stop-opacity="0.6"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bonegrad" x1="0" x2="1"><stop offset="0" stop-color="#8fa3ad"/><stop offset="0.45" stop-color="#e8f0f3"/><stop offset="1" stop-color="#9fb1ba"/></linearGradient>
+          </defs>
+          <g transform="rotate(4 180 210)">
+            <rect x="52" y="44" width="256" height="330" rx="22" fill="#241f18"/>
+            <rect x="40" y="32" width="256" height="330" rx="22" fill="#0b0d10" stroke="#241f18" stroke-width="5"/>
+            <g transform="translate(168 197) rotate(-14)">
+              <path d="M-26 -128a24 24 0 0 1 22 10 24 24 0 0 1 30 4 22 22 0 0 1-6 30l-6 6v156l6 6a22 22 0 0 1 6 30 24 24 0 0 1-30 4 24 24 0 0 1-22 10 26 26 0 0 1-14-44l6-6v-156l-6-6a26 26 0 0 1 14-44z" fill="url(#bonegrad)" opacity="0.92"/>
+              <path d="M-4 -78v156" stroke="#5f727c" stroke-width="3" opacity="0.6"/>
+              <ellipse cx="4" cy="30" rx="58" ry="62" fill="url(#glow)"/>
+              <ellipse cx="2" cy="28" rx="30" ry="36" fill="none" stroke="#ffd400" stroke-width="3.5" stroke-dasharray="9 7"/>
+            </g>
+            <rect x="120" y="20" width="96" height="26" rx="3" fill="#efe3b4" stroke="#241f18" stroke-width="3" transform="rotate(-6 168 33)"/>
+          </g>
+          <g transform="translate(250 330) rotate(-28)">
+            <g fill="#241f18" stroke="#241f18" stroke-width="5"><circle cx="10" cy="11" r="10"/><circle cx="10" cy="31" r="10"/><circle cx="90" cy="11" r="10"/><circle cx="90" cy="31" r="10"/><rect x="10" y="14" width="80" height="14"/></g>
+            <g fill="#fbf7e8"><circle cx="10" cy="11" r="10"/><circle cx="10" cy="31" r="10"/><circle cx="90" cy="11" r="10"/><circle cx="90" cy="31" r="10"/><rect x="10" y="14" width="80" height="14"/></g>
+            <path d="M16 25.5h68" stroke="#ddd5b8" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </figure>
+    </section>
+  </div>
+
+  <dl class="stats" id="stats">
+    <div class="panel"><dt>Macro-F1 data test</dt><dd id="st-f1">–</dd></div>
+    <div class="panel"><dt>Tumor ganas yang tertangkap</dt><dd id="st-rec">–</dd></div>
+    <div class="panel"><dt>Citra rontgen di dataset</dt><dd id="st-n">–</dd></div>
+    <div class="panel"><dt>Model</dt><dd id="st-model">–</dd></div>
+  </dl>
+
+  <main id="alat">
+    <div id="boot-error" class="notice" role="alert" hidden></div>
+
+    <div class="tool">
+      <div class="viewer-col">
+        <div class="viewer empty" id="viewer">
+          <canvas id="base" width="600" height="600" aria-label="Citra rontgen yang dianalisis"></canvas>
+          <canvas id="heat" width="600" height="600" aria-hidden="true"></canvas>
+          <canvas id="ann" width="600" height="600" aria-hidden="true"></canvas>
+          <div class="divider" id="divider" aria-hidden="true"><span></span></div>
+          <input id="reveal" class="reveal" type="range" min="0" max="100" value="55" aria-label="Geser untuk membandingkan rontgen asli dan peta panas">
+          <div class="placeholder" id="placeholder"><p>Pilih contoh rontgen di bawah, atau unggah rontgen kamu sendiri.</p></div>
+          <div class="busy" id="busy" hidden><span></span>Membaca rontgen…</div>
+        </div>
+        <div class="viewer-controls">
+          <label for="opacity">Ketebalan peta panas</label>
+          <input id="opacity" type="range" min="0" max="100" value="65">
+          <label class="check" id="ann-wrap" hidden><input type="checkbox" id="show-ann" checked> Tampilkan area tumor dari dokter</label>
+          <span class="hint">Geser garis putih di gambar untuk membandingkan rontgen asli dan peta panas.</span>
+        </div>
+      </div>
+
+      <aside class="result panel" id="result" aria-live="polite">
+        <p class="r-label">Hasil analisis</p>
+        <p class="verdict" id="verdict">Belum ada rontgen</p>
+        <p class="conf muted" id="conf"></p>
+        <ul class="probs" id="probs"></ul>
+        <div class="sites">
+          <p class="r-label">Perkiraan lokasi tulang</p>
+          <ul class="chips" id="sites"><li class="muted">Muncul setelah rontgen dianalisis.</li></ul>
+        </div>
+        <div class="truth" id="truth" hidden></div>
+        <div class="explain">
+          <p class="r-label">Peta panas untuk</p>
+          <div class="seg" role="group" aria-label="Kelas yang ditampilkan di peta panas" id="seg"></div>
+          <p id="explain-text" class="small"></p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="inputs">
+      <div class="gallery-head">
+        <h2>Contoh rontgen dari data test</h2>
+        <p class="muted">Rontgen ini tidak pernah dilihat model saat training.</p>
+      </div>
+      <p class="legend-dots" id="legend"></p>
+      <div class="gallery" id="gallery" role="list"></div>
+
+      <label class="drop" id="drop" tabindex="0">
+        <input id="file" type="file" accept="image/*" hidden>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V9m0 0-8 8m8-8 8 8M9 32v5a2 2 0 0 0 2 2h26a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b>Unggah rontgen tulang</b>, tarik file ke sini, atau tempel gambar dengan <kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+        <span class="muted">JPG atau PNG. Rontgen tangan, lengan, kaki, tungkai, atau panggul. Gambar diproses di browser ini dan tidak dikirim ke server.</span>
+      </label>
+    </section>
+
+    <section class="info" id="cara-kerja">
+      <h2>Cara kerja</h2>
+      <ol class="steps">
+        <li><b>Rontgen disiapkan.</b> Gambar diubah ke hitam-putih, sisi terpanjang diperkecil ke 384 piksel, lalu diberi bingkai hitam supaya jadi persegi tanpa membuat tulang gepeng.</li>
+        <li><b>CNN membaca pola.</b> Lapisan konvolusi mengenali bentuk tulang, kepadatan, tepi korteks, dan area yang tampak tidak wajar. Model menjawab dua hal sekaligus: diagnosis dan lokasi tulang.</li>
+        <li><b>Peluang dan peta panas.</b> Model mengeluarkan peluang tiga diagnosis. Peta panas (CAM, sama dengan Grad-CAM untuk arsitektur ini) menunjukkan bagian rontgen yang mendorong tiap diagnosis.</li>
+      </ol>
+      <p class="check-line panel" id="gc-check" hidden></p>
+      <div class="compare panel" id="compare"></div>
+    </section>
+
+    <section class="info" id="cara-pakai">
+      <h2>Cara pakai</h2>
+      <div class="two">
+        <ol>
+          <li>Klik salah satu contoh rontgen, atau unggah rontgen sendiri (bisa juga tempel gambar dengan <kbd>Ctrl</kbd>+<kbd>V</kbd>).</li>
+          <li>Baca panel kanan: diagnosis dengan peluang tertinggi, peluang ketiga diagnosis, dan perkiraan lokasi tulang.</li>
+          <li>Pilih kelas di bagian <b>Peta panas untuk</b> untuk melihat area yang mendorong tiap diagnosis. Pada contoh rontgen tumor, garis kuning putus-putus adalah area tumor menurut dokter.</li>
+        </ol>
+        <div>
+          <h3>Batasan</h3>
+          <p class="muted">Dataset hanya berisi tumor tulang primer di anggota gerak dan panggul, dari 3 sumber (rumah sakit di Tiongkok, Radiopaedia, MedPix). Label lokasi tulang hanya tersedia di citra tumor, jadi perkiraan lokasi paling bisa dipercaya untuk rontgen yang memang ada tumornya. Model tidak dilatih untuk patah tulang, pengeroposan, infeksi, atau rontgen dada, gigi, dan kepala, jadi hasil untuk gambar seperti itu tidak bermakna. Diagnosis tumor tulang membutuhkan dokter, pencitraan lanjutan, dan biopsi.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Data: BTXRD (Bone Tumor X-ray Radiograph Dataset), Yao dkk., <i>Scientific Data</i> 12, 2025. doi:10.1038/s41597-024-04311-y.</p>
+  </footer>
+
+  <script>
+    (function () {
+      window.showBootError = function (title, html) {
+        var el = document.getElementById('boot-error');
+        el.innerHTML = '<h2>' + title + '</h2>' + html; el.hidden = false;
+      };
+      if (location.protocol === 'file:') {
+        window.showBootError('Halaman ini dibuka langsung dari file, jadi model tidak bisa jalan',
+          '<p>Browser memblokir JavaScript dan file model kalau alamatnya diawali <code>file://</code>. Jalankan server lokal:</p>' +
+          '<ol><li>Buka terminal di folder <code>bone-web</code>.</li><li>Ketik <code>python tools\\serve.py</code> lalu Enter.</li>' +
+          '<li>Buka <a href="http://localhost:8000">http://localhost:8000</a>.</li></ol>');
+      }
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t.tagName === 'SCRIPT' && location.protocol !== 'file:') {
+          window.showBootError('File ' + t.getAttribute('src') + ' gagal dimuat',
+            '<p>Pastikan semua isi folder <code>bone-web</code> ikut ter-upload (termasuk folder <code>js</code> dan <code>vendor</code>).</p>');
+        }
+      }, true);
+    })();
+  </script>
+  <script src="vendor/ort.wasm.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
